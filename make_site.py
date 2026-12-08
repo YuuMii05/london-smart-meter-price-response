@@ -14,9 +14,10 @@ RES = RACINE / "resultats"
 DOCS = RACINE / "docs"
 
 # Palette « Londres la nuit »
-NUIT, PIERRE, SODIUM, BUS, TAMISE, BRUME = "#0E1A2B", "#F4F1EA", "#F2B33D", "#C8102E", "#1F5FA8", "#9AA0A6"
-COUL_TARIF = {"High": BUS, "Normal": "#6B7280", "Low": "#2A9D8F"}
-COUL_GROUPE = {"Dynamique": TAMISE, "Standard": BRUME}
+NUIT, PIERRE, OR, CRAMOISI, NAVY, TAN = "#0E1A2B", "#F4F1EA", "#CC9E4A", "#9E0E18", "#0A1D4B", "#C08D66"
+SODIUM, BRUME = OR, "#AFA08E"
+COUL_TARIF = {"High": CRAMOISI, "Normal": "#7E7B78", "Low": "#637D93"}
+COUL_GROUPE = {"Dynamique": NAVY, "Standard": TAN}
 
 
 def lire_csv(nom):
@@ -135,7 +136,7 @@ def svg_mois(lignes):
 def svg_barres_h(titre_a, va, titre_b, vb, unite, aria, couleur_a=BRUME, couleur_b=SODIUM):
     w, h = 640, 190
     m = max(va, vb)
-    L = lambda v: max(6, (w - 220) * v / m)
+    L = lambda v: max(6, (w - 290) * v / m)
     return (f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{aria}">'
             f'<text x="0" y="40" class="cat">{titre_a}</text>'
             f'<rect x="110" y="18" width="{L(va):.1f}" height="36" rx="6" fill="{couleur_a}"/>'
@@ -145,38 +146,18 @@ def svg_barres_h(titre_a, va, titre_b, vb, unite, aria, couleur_a=BRUME, couleur
             f'<text x="{122+L(vb):.1f}" y="134" class="val">{fr(vb)} {unite}</text></svg>')
 
 
-SKYLINE = """<svg class="skyline" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<g fill="#16263D">
-<rect x="0" y="190" width="1440" height="70"/>
-<rect x="40" y="150" width="70" height="110"/><rect x="120" y="170" width="50" height="90"/>
-<rect x="210" y="70" width="44" height="190"/><polygon points="210,70 232,22 254,70"/><rect x="226" y="6" width="12" height="20"/>
-<rect x="268" y="160" width="140" height="100"/><polygon points="268,160 338,128 408,160"/>
-<rect x="430" y="176" width="60" height="84"/>
-<rect x="520" y="96" width="26" height="164"/><rect x="644" y="96" width="26" height="164"/>
-<polygon points="514,96 533,62 552,96"/><polygon points="638,96 657,62 676,96"/>
-<rect x="546" y="118" width="98" height="10"/><path d="M546 190 Q595 150 644 190 Z"/>
-<rect x="700" y="168" width="80" height="92"/>
-<polygon points="830,260 880,20 930,260"/>
-<ellipse cx="1000" cy="150" rx="34" ry="78"/><rect x="966" y="150" width="68" height="110"/>
-<rect x="1060" y="140" width="56" height="120"/><rect x="1124" y="180" width="70" height="80"/>
-<rect x="1360" y="160" width="80" height="100"/>
-</g>
-<g fill="none" stroke="#1D3150" stroke-width="3">
-<circle cx="1270" cy="140" r="92"/>
-<path d="M1270 48 L1270 232 M1178 140 L1362 140 M1205 75 L1335 205 M1335 75 L1205 205"/>
-</g>
-<path d="M1230 260 L1270 140 L1310 260" fill="none" stroke="#1D3150" stroke-width="5"/>
-<g fill="#F2B33D">
-<circle cx="232" cy="88" r="9" fill="#F7E3B0"/>
-<rect x="56" y="170" width="6" height="8"/><rect x="80" y="196" width="6" height="8"/><rect x="138" y="190" width="6" height="8"/>
-<rect x="296" y="186" width="6" height="8"/><rect x="350" y="206" width="6" height="8"/><rect x="452" y="200" width="6" height="8"/>
-<rect x="720" y="190" width="6" height="8"/><rect x="752" y="214" width="6" height="8"/><rect x="876" y="120" width="5" height="7"/>
-<rect x="870" y="190" width="5" height="7"/><rect x="990" y="200" width="6" height="8"/><rect x="1080" y="166" width="6" height="8"/>
-<rect x="1150" y="200" width="6" height="8"/><rect x="1384" y="186" width="6" height="8"/>
-</g>
-<line x1="232" y1="88" x2="232" y2="81" stroke="#0E1A2B" stroke-width="2"/><line x1="232" y1="88" x2="232" y2="95" stroke="#0E1A2B" stroke-width="2"/>
-</svg>"""
 
+
+
+LAMPADAIRE = (
+    '<svg viewBox="0 0 34 170" width="34" height="170" style="position:absolute;bottom:0;left:0">'
+    '<rect x="15" y="48" width="4" height="112" fill="#0B1422"/>'
+    '<rect x="9" y="156" width="16" height="14" rx="2" fill="#0B1422"/>'
+    '<rect x="11" y="44" width="12" height="6" fill="#0B1422"/>'
+    '<polygon points="5,16 29,16 25,44 9,44" fill="#F3D894" stroke="#0B1422" stroke-width="3"/>'
+    '<polygon points="3,16 31,16 17,3" fill="#0B1422"/>'
+    '<rect x="15" y="0" width="4" height="5" fill="#0B1422"/>'
+    '</svg>')
 
 def page():
     c = chiffres_du_log()
@@ -204,7 +185,6 @@ def page():
         "e_high": fr(abs(e_high)), "e_low": fr(abs(e_low)),
         "t_csv": fr(t_csv), "t_pq": fr(t_pq), "s_csv": fr(s_csv), "s_pq": fr(s_pq),
         "facteur_vitesse": fr(s_csv / s_pq, 0),
-        "skyline": SKYLINE,
         "demi_heures_fr": fr(int(c["demi_heures"]), 0) if c["demi_heures"].isdigit() else c["demi_heures"],
         "match_fr": c["match"].replace(".0%", " %").replace(".", ",").replace("%", " %").replace("  ", " "),
         "svg_effet": svg_effet(lire_csv("resultat_final.csv")),
@@ -213,6 +193,7 @@ def page():
         "svg_taille": svg_barres_h("CSV", t_csv, "Parquet", t_pq, "Mo", "Taille sur le disque : CSV contre Parquet"),
         "svg_temps": svg_barres_h("CSV", s_csv, "Parquet", s_pq, "s", "Temps de la même requête : CSV contre Parquet"),
         "lignes_tab": lignes_tab,
+        "lampadaire": LAMPADAIRE,
     }
     for k, v in valeurs.items():
         gabarit = gabarit.replace("{{" + k + "}}", str(v))
