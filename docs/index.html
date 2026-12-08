@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Les foyers consomment-ils moins quand l’électricité devient chère ? · Big Data L3</title>
+<title>Les foyers consomment-ils moins quand l’électricité devient chère ? · Maram Bougossa</title>
 <meta name="description" content="Chaîne de données Spark de bout en bout sur 20 millions de relevés de compteurs électriques londoniens (2013).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,6 +42,9 @@ header{position:relative;background:radial-gradient(1100px 520px at 78% -8%,#203
 h1{font:400 clamp(44px,6.2vw,82px)/1.03 var(--serif);margin:18px 0 22px;max-width:15ch;letter-spacing:-.01em}
 h1 em{font-family:var(--italique);font-weight:600;font-size:1.12em;color:var(--or)}
 .chapeau{font-size:21px;color:#C9D3E3;max-width:60ch;margin:0 0 30px}
+.signature{display:flex;align-items:baseline;gap:16px;margin:0 0 14px;padding-left:18px;border-left:4px solid var(--cramoisi)}
+.signature span{font:700 13px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--or)}
+.signature b{font:600 italic 44px/1.1 var(--italique);color:var(--ivoire);letter-spacing:.01em}
 .meta{font:500 14px var(--mono);color:#8FA3C0;letter-spacing:.04em}
 .meta a{color:var(--ivoire)}
 .chiffres{display:grid;grid-template-columns:repeat(4,1fr);margin:50px 0 0;border-top:1px solid var(--nuit3)}
@@ -204,10 +207,11 @@ footer a{color:var(--ivoire)}
   <div class="etoiles"></div>
   <div class="lune"></div>
   <div class="wrap">
-    <div class="surtitre">Projet final Big Data · L3 GLSI · ESGITECH</div>
+    <div class="surtitre">Projet final Big Data · ESGITECH</div>
     <h1>Les Londoniens consomment-ils moins quand l’électricité devient <em>chère</em>&nbsp;?</h1>
     <p class="chapeau">En 2013, des foyers de Londres recevaient chaque jour le prix de l’électricité du lendemain, demi-heure par demi-heure. J’ai fait passer 20 000 000 relevés de leurs compteurs dans une chaîne Spark pour voir s’ils réagissaient vraiment.</p>
-    <div class="meta">Maram Bougossa · Enseignante : Manar Zmerli · 9 décembre 2026 · <a href="https://github.com/YuuMii05/london-smart-meter-price-response">code sur GitHub</a></div>
+    <div class="signature"><span>Réalisé par</span><b>Maram Bougossa</b></div>
+    <div class="meta">Enseignante : Manar Zmerli · 9 décembre 2026 · <a href="https://github.com/YuuMii05/london-smart-meter-price-response">code sur GitHub</a></div>
     <div class="chiffres">
       <div class="chiffre"><b>20 000 000</b><span>relevés lus par Spark (20 fichiers sur 168)</span></div>
       <div class="chiffre"><b>10</b><span>partitions traitées en parallèle</span></div>
@@ -264,7 +268,7 @@ footer a{color:var(--ivoire)}
       <g fill="#F3D894"><rect x="38" y="26" width="38" height="32" rx="5"/><rect x="84" y="26" width="38" height="32" rx="5"/><rect x="130" y="26" width="38" height="32" rx="5"/><rect x="176" y="26" width="38" height="32" rx="5"/><rect x="222" y="26" width="30" height="32" rx="5"/></g>
       <rect x="256" y="24" width="30" height="16" rx="3" fill="#171721"/><text x="271" y="36" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" fill="#F3D894" text-anchor="middle">20M</text>
       <rect x="8" y="64" width="284" height="18" fill="#841A26"/>
-      <text x="150" y="77" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="800" letter-spacing="2" fill="#F7EBE0" text-anchor="middle">BIG DATA · SPARK · L3</text>
+      <text x="150" y="77" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="800" letter-spacing="2" fill="#F7EBE0" text-anchor="middle">BIG DATA · SPARK</text>
       <rect x="12" y="84" width="30" height="52" fill="#5A0008"/><rect x="25" y="86" width="3" height="48" fill="#CC9E4A"/>
       <g fill="#F3D894" opacity=".92"><rect x="52" y="88" width="40" height="30" rx="5"/><rect x="100" y="88" width="40" height="30" rx="5"/><rect x="148" y="88" width="40" height="30" rx="5"/><rect x="196" y="88" width="40" height="30" rx="5"/></g>
       <rect x="246" y="86" width="40" height="34" rx="5" fill="#2A2F45"/>
@@ -432,7 +436,7 @@ footer a{color:var(--ivoire)}
     <h2>Où chaque chapitre <em>se voit</em></h2>
   </div>
   <div class="departs revele">
-    <div class="tete"><span>Départs · Big Data L3</span><span>2013</span></div>
+    <div class="tete"><span>Départs · Big Data</span><span>2013</span></div>
     <div class="depart"><span class="q">CH 1</span><span>167 millions de lignes&nbsp;: le volume rend le traitement ligne par ligne impraticable</span><span class="etat">À L’HEURE</span></div>
     <div class="depart"><span class="q">CH 2</span><span>10 partitions traitées en parallèle par les cœurs de la machine</span><span class="etat">À L’HEURE</span></div>
     <div class="depart"><span class="q">CH 4</span><span>Transformations décrites, puis une action (<code>count()</code>, <code>write.parquet()</code>) qui lance le calcul</span><span class="etat">À L’HEURE</span></div>
