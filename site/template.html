@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les foyers consomment-ils moins quand l’électricité devient chère ? · Big Data L3</title>
+<meta name="description" content="Chaîne de données Spark de bout en bout sur 20 millions de relevés de compteurs électriques londoniens (2013).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nuit:#0E1A2B; --nuit2:#16263D; --nuit3:#1D3150;
+  --pierre:#F4F1EA; --pierre2:#EAE5DA; --encre:#14213D; --doux:#4A5568; --trait:#D8D2C4;
+  --sodium:#F2B33D; --bus:#C8102E; --tamise:#1F5FA8; --brume:#9AA0A6; --low:#2A9D8F;
+  --serif:'DM Serif Display',Georgia,serif; --sans:'Inter',Arial,sans-serif; --mono:'JetBrains Mono','Courier New',monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--pierre);color:var(--encre);font:400 18px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--tamise)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+
+/* ---- barre de navigation : un quai de métro ---- */
+nav{position:sticky;top:0;z-index:20;background:rgba(14,26,43,.94);backdrop-filter:blur(8px);border-bottom:4px solid var(--bus)}
+nav .wrap{display:flex;align-items:center;gap:28px;height:60px;overflow-x:auto}
+nav .marque{display:flex;align-items:center;gap:10px;color:var(--pierre);font:700 15px var(--mono);letter-spacing:.06em;text-decoration:none;white-space:nowrap}
+nav .marque i{width:22px;height:22px;border-radius:50%;display:inline-block;background:conic-gradient(var(--sodium) 0 50%,transparent 50% 100%);box-shadow:inset 0 0 0 2px var(--sodium)}
+nav a.lien{color:#C9D3E3;text-decoration:none;font:500 14px var(--sans);white-space:nowrap;padding:6px 0;border-bottom:2px solid transparent}
+nav a.lien:hover{color:var(--sodium);border-color:var(--sodium)}
+
+/* ---- en-tête : Londres la nuit ---- */
+header{position:relative;background:radial-gradient(1200px 500px at 75% -10%,#1E3354 0%,var(--nuit) 60%);color:var(--pierre);overflow:hidden;padding:96px 0 0}
+header .wrap{position:relative;z-index:2}
+.surtitre{font:700 13px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--sodium)}
+h1{font:400 clamp(44px,6.2vw,80px)/1.04 var(--serif);margin:18px 0 22px;max-width:15ch;letter-spacing:-.01em}
+h1 em{color:var(--sodium);font-style:italic}
+.chapeau{font-size:21px;color:#C9D3E3;max-width:60ch;margin:0 0 36px}
+.meta{font:500 14px var(--mono);color:#8FA3C0;letter-spacing:.04em}
+.meta a{color:#C9D3E3}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:56px 0 0;border-top:1px solid var(--nuit3)}
+.chiffre{padding:26px 22px 30px;border-right:1px solid var(--nuit3)}
+.chiffre:last-child{border-right:0}
+.chiffre b{display:block;font:400 46px/1 var(--serif);color:var(--pierre)}
+.chiffre b.jaune{color:var(--sodium)}
+.chiffre span{display:block;margin-top:10px;font-size:14px;color:#8FA3C0;line-height:1.4}
+.skyline{display:block;width:100%;height:220px;margin-top:-10px;position:relative;z-index:1}
+.lune{position:absolute;right:9%;top:70px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF6DD,#F2D68A 60%,#E8B95A);box-shadow:0 0 80px 20px rgba(242,179,61,.18);z-index:0}
+
+/* ---- sections ---- */
+section{padding:96px 0;border-bottom:1px solid var(--trait)}
+section.sombre{background:var(--nuit);color:var(--pierre);border-bottom:0}
+.ligne{display:inline-flex;align-items:center;gap:12px;font:700 13px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--doux)}
+.sombre .ligne{color:#8FA3C0}
+.ligne .rond{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 13px var(--mono);letter-spacing:0;background:var(--bus)}
+h2{font:400 clamp(32px,4vw,50px)/1.1 var(--serif);margin:14px 0 22px;max-width:28ch}
+h3{font:700 20px/1.3 var(--sans);margin:0 0 8px}
+p.intro{font-size:20px;color:var(--doux);max-width:66ch;margin:0 0 40px}
+.sombre p.intro{color:#C9D3E3}
+.grille2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.grille3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.carte{background:#FFFDF8;border:1px solid var(--trait);border-radius:14px;padding:28px}
+.sombre .carte{background:var(--nuit2);border-color:var(--nuit3)}
+.carte p{margin:0;color:var(--doux)}
+.sombre .carte p{color:#C9D3E3}
+
+/* ---- tickets de prix ---- */
+.tickets{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:8px 0 0}
+.ticket{position:relative;border-radius:14px;padding:22px 22px 20px;color:#fff;overflow:hidden}
+.ticket::before{content:"";position:absolute;left:-12px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;background:var(--pierre)}
+.ticket::after{content:"";position:absolute;right:-12px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;background:var(--pierre)}
+.ticket small{display:block;font:700 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+.ticket b{display:block;font:400 44px/1.1 var(--serif);margin:10px 0 4px}
+.ticket span{font-size:14px;opacity:.9}
+.t-high{background:var(--bus)} .t-normal{background:#4B5563} .t-low{background:var(--low)}
+.t-fixe{background:#FFFDF8;color:var(--encre);border:2px dashed var(--brume)}
+
+/* ---- résultat principal ---- */
+.verdict{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+.gros{font:400 clamp(90px,13vw,168px)/.9 var(--serif);color:var(--sodium);letter-spacing:-.02em}
+.gros small{font-size:.4em}
+.verdict p{font-size:20px;color:#C9D3E3;margin:18px 0 0}
+.verdict p b{color:var(--pierre)}
+.graph{background:#FFFDF8;border:1px solid var(--trait);border-radius:16px;padding:24px 22px 12px}
+.sombre .graph{background:#FFFDF8}
+.graph svg{width:100%;height:auto;display:block}
+.graph figcaption{font-size:14px;color:var(--doux);padding:10px 4px 6px;line-height:1.5}
+svg .grille{stroke:#E6E0D3;stroke-width:1}
+svg .zero{stroke:var(--encre);stroke-width:2}
+svg .axe{font:500 18px var(--mono);fill:#6B7280}
+svg .cat{font:600 21px var(--sans);fill:var(--encre)}
+svg .val{font:700 24px var(--mono);fill:var(--encre)}
+svg .serie{font:700 20px var(--sans)}
+.legende{display:flex;gap:22px;font-size:14px;color:var(--doux);margin:0 4px 8px}
+.legende i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:8px}
+
+/* ---- tableau ---- */
+table{width:100%;border-collapse:collapse;font-size:16px;background:#FFFDF8;border-radius:14px;overflow:hidden;border:1px solid var(--trait)}
+th{text-align:left;font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--doux);background:var(--pierre2);padding:14px 18px}
+td{padding:14px 18px;border-top:1px solid var(--trait);font-variant-numeric:tabular-nums}
+.pastille{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:10px;vertical-align:-1px}
+
+/* ---- plan de métro de la chaîne ---- */
+.plan{position:relative;margin:24px 0 8px;padding:0 0 10px}
+.plan .rail{position:absolute;left:6%;right:6%;top:41px;height:12px;border-radius:6px;background:var(--sodium)}
+.stations{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.station{text-align:center}
+.station .arret{width:56px;height:56px;margin:19px auto 18px;border-radius:50%;background:var(--pierre);border:8px solid var(--nuit);box-shadow:0 0 0 4px var(--sodium)}
+.station .no{font:700 13px var(--mono);letter-spacing:.14em;color:var(--sodium)}
+.station h3{color:var(--pierre);margin:6px 0 8px;font-size:21px}
+.station p{color:#C9D3E3;font-size:15px;margin:0 auto 14px;max-width:24ch;line-height:1.5}
+.zone{display:inline-block;font:600 12px var(--mono);color:var(--nuit);background:#C9D3E3;padding:5px 10px;border-radius:20px}
+.zone.pq{background:var(--sodium)}
+
+/* ---- divers ---- */
+.formule{font:500 17px/1.7 var(--mono);background:var(--nuit);color:var(--pierre);border-radius:14px;padding:22px 26px;overflow-x:auto;border-left:6px solid var(--sodium)}
+.formule .c{color:#8FA3C0}
+.note{font-size:15px;color:var(--doux);border-left:3px solid var(--sodium);padding:4px 0 4px 16px;margin:28px 0 0;max-width:80ch}
+.chap{display:grid;grid-template-columns:120px 1fr;gap:0;border-top:1px solid var(--trait)}
+.chap div{padding:18px 0;border-bottom:1px solid var(--trait)}
+.chap div:nth-child(odd){font:700 13px var(--mono);letter-spacing:.1em;color:var(--bus);padding-top:21px}
+code{font:500 .9em var(--mono);background:var(--pierre2);padding:2px 6px;border-radius:5px}
+.sombre code{background:var(--nuit3);color:var(--pierre)}
+footer{background:var(--nuit);color:#8FA3C0;padding:56px 0;font-size:15px}
+footer a{color:#C9D3E3}
+footer .wrap{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  .chiffres,.tickets{grid-template-columns:1fr 1fr}
+  .chiffre:nth-child(2){border-right:0}
+  .grille2,.grille3,.verdict{grid-template-columns:1fr}
+  .stations{grid-template-columns:1fr 1fr;row-gap:36px}
+  .plan .rail{display:none}
+  .lune{width:60px;height:60px;top:40px}
+}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="marque" href="#haut"><i></i>LONDON · BIG DATA</a>
+  <a class="lien" href="#question">La question</a>
+  <a class="lien" href="#resultat">Le résultat</a>
+  <a class="lien" href="#comparaisons">Comparaisons</a>
+  <a class="lien" href="#donnees">Les données</a>
+  <a class="lien" href="#chaine">La chaîne Spark</a>
+  <a class="lien" href="#parquet">CSV ou Parquet</a>
+  <a class="lien" href="#cours">Le cours</a>
+</div></nav>
+
+<header id="haut">
+  <div class="lune"></div>
+  <div class="wrap">
+    <div class="surtitre">Projet final Big Data · L3 GLSI · ESGITECH</div>
+    <h1>Les Londoniens consomment-ils moins quand l’électricité devient <em>chère</em>&nbsp;?</h1>
+    <p class="chapeau">En 2013, des foyers de Londres recevaient chaque jour le prix de l’électricité du lendemain, demi-heure par demi-heure. J’ai fait passer {{lignes_brutes}} relevés de leurs compteurs dans une chaîne Spark pour voir s’ils réagissaient vraiment.</p>
+    <div class="meta">Maram Bougossa · Enseignante : Manar Zmerli · 9 décembre 2026 · <a href="https://github.com/YuuMii05/london-smart-meter-price-response">code sur GitHub</a></div>
+    <div class="chiffres">
+      <div class="chiffre"><b>{{lignes_brutes}}</b><span>relevés lus par Spark ({{fichiers}} fichiers sur 168)</span></div>
+      <div class="chiffre"><b>{{partitions}}</b><span>partitions traitées en parallèle</span></div>
+      <div class="chiffre"><b>{{foyers_dyn}} + {{foyers_std}}</b><span>foyers suivis toute l’année 2013 (dynamique + prix fixe)</span></div>
+      <div class="chiffre"><b class="jaune">−{{e_high}} %</b><span>de consommation quand le prix passe à High</span></div>
+    </div>
+  </div>
+  {{skyline}}
+</header>
+
+<section id="question"><div class="wrap">
+  <div class="ligne"><span class="rond">1</span>La question</div>
+  <h2>Un prix qui change fait-il vraiment bouger la consommation&nbsp;?</h2>
+  <p class="intro">C’est la question d’un fournisseur d’électricité avant de proposer un tarif dynamique à tous ses clients. Si les foyers consomment moins quand c’est cher, le réseau évite ses pics du soir. Sinon, le tarif ne sert à rien. Le projet <i>Low Carbon London</i> a fait l’expérience en vrai, avec quatre prix&nbsp;:</p>
+  <div class="tickets">
+    <div class="ticket t-high"><small>Tarif dynamique</small><b>67,20 p</b><span>par kWh · prix High</span></div>
+    <div class="ticket t-normal"><small>Tarif dynamique</small><b>11,76 p</b><span>par kWh · prix Normal</span></div>
+    <div class="ticket t-low"><small>Tarif dynamique</small><b>3,99 p</b><span>par kWh · prix Low</span></div>
+    <div class="ticket t-fixe"><small>Groupe témoin</small><b>14,23 p</b><span>par kWh · toute l’année</span></div>
+  </div>
+  <p class="note">Le prix du lendemain était annoncé la veille, sur l’afficheur du compteur ou par SMS. En 2013, le calendrier compte {{demi_heures_fr}} demi-heures&nbsp;: la plupart au prix Normal, quelques centaines en High et en Low.</p>
+</div></section>
+
+<section id="resultat" class="sombre"><div class="wrap">
+  <div class="ligne"><span class="rond">2</span>Le résultat</div>
+  <div class="verdict">
+    <div>
+      <div class="gros">−{{e_high}}<small> %</small></div>
+      <p>Quand le prix passe à <b>High</b>, les foyers au tarif dynamique consomment <b>{{e_high}} % de moins</b> que ce qu’on attendait d’eux. Quand il passe à <b>Low</b>, ils consomment <b>{{e_low}} % de plus</b>.</p>
+      <p>Ils réagissent donc au signal, dans les deux sens, mais <b>modestement</b>&nbsp;: un prix presque cinq fois plus élevé ne retire qu’environ 3 % de la consommation.</p>
+    </div>
+    <figure class="graph" style="margin:0">
+      {{svg_effet}}
+      <figcaption>Écart à l’attendu, par niveau de prix annoncé la veille. La référence est le prix Normal.</figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section id="methode"><div class="wrap">
+  <div class="ligne"><span class="rond">3</span>La méthode</div>
+  <h2>Comparer avec ceux qui n’ont rien reçu</h2>
+  <p class="intro">Comparer simplement les heures High aux heures Normal serait trompeur&nbsp;: les prix High tombent surtout en soirée (17 h – 23 h), quand tout le monde consomme déjà plus. Les foyers au prix fixe vivent les mêmes demi-heures, la même météo, les mêmes soirées, sans aucun signal de prix&nbsp;: ils servent de <b>groupe témoin</b>.</p>
+  <div class="formule">
+    <span class="c"># pour chaque niveau de prix (High, Normal, Low)</span><br>
+    rapport = conso moyenne Dynamique ÷ conso moyenne Standard<br>
+    effet&nbsp;&nbsp;&nbsp;= rapport ÷ rapport du prix Normal − 1
+  </div>
+  <table style="margin-top:32px">
+    <tr><th>Prix</th><th>Standard (kWh / ½ h)</th><th>Dynamique (kWh / ½ h)</th><th>Rapport</th><th>Écart à l’attendu</th></tr>
+    {{lignes_tab}}
+  </table>
+  <p class="note">Les foyers dynamiques consomment déjà moins que les autres en temps normal (rapport de 0,84). C’est pour cela qu’on compare chaque rapport à celui du prix Normal, et pas directement les deux groupes.</p>
+</div></section>
+
+<section id="comparaisons"><div class="wrap">
+  <div class="ligne"><span class="rond">4</span>Comparaisons</div>
+  <h2>Ce que les courbes montrent</h2>
+  <div class="grille2">
+    <figure class="graph" style="margin:0">
+      <h3>Une journée où un prix High est annoncé</h3>
+      {{svg_profil}}
+      <figcaption>Consommation moyenne par demi-heure. Le pic du soir (18 h – 21 h) est nettement plus bas chez les foyers au tarif dynamique.</figcaption>
+    </figure>
+    <figure class="graph" style="margin:0">
+      <h3>Mois par mois, toute l’année 2013</h3>
+      {{svg_mois}}
+      <figcaption>Les deux groupes suivent les saisons (chauffage, éclairage). L’écart entre les deux groupes est plus grand en hiver qu’en été.</figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section id="donnees"><div class="wrap">
+  <div class="ligne"><span class="rond">5</span>Les données</div>
+  <h2>Un relevé toutes les demi-heures, pendant trois ans</h2>
+  <p class="intro">Source&nbsp;: <a href="https://data.london.gov.uk/dataset/smartmeter-energy-use-data-in-london-households">SmartMeter Energy Use Data in London Households</a>, London Datastore (UK Power Networks, projet Low Carbon London).</p>
+  <div class="grille3">
+    <div class="carte"><h3>Le jeu complet</h3><p>167 millions de relevés, de fin 2011 à début 2014, environ 5 600 foyers. 168 fichiers CSV, ~760 Mo compressés, 8,5 Go une fois ouverts.</p></div>
+    <div class="carte"><h3>La partie traitée</h3><p>{{fichiers}} fichiers sur 168, un sur huit, pour couvrir des foyers différents&nbsp;: {{lignes_brutes}} lignes. Puis l’année 2013 seule&nbsp;: {{lignes_2013}} lignes.</p></div>
+    <div class="carte"><h3>Le calendrier des prix</h3><p><code>Tariffs.xlsx</code>&nbsp;: {{demi_heures_fr}} demi-heures de 2013, chacune High, Normal ou Low. Joint à {{match_fr}} des relevés.</p></div>
+  </div>
+  <h3 style="margin:44px 0 14px">Ce qui a posé problème</h3>
+  <table>
+    <tr><th>Problème</th><th>Ce que j’ai fait</th></tr>
+    <tr><td>En-têtes avec espaces et symboles (<code>KWH/hh (per half hour) </code>)</td><td>Colonnes renommées à la lecture</td></tr>
+    <tr><td>Consommation écrite en texte, avec des <code>Null</code></td><td>Conversion en nombre, lignes vides retirées</td></tr>
+    <tr><td>Dates à 7 décimales (<code>2013-01-01 00:30:00.0000000</code>)</td><td>Seuls les 19 premiers caractères sont gardés</td></tr>
+    <tr><td>Calendrier des prix au format Excel, illisible par Spark</td><td>Converti en CSV à la collecte</td></tr>
+    <tr><td>Téléchargement refusé hors navigateur (HTTP 403)</td><td>Fichiers récupérés à la main, échantillon refait en ZIP</td></tr>
+  </table>
+</div></section>
+
+<section id="chaine" class="sombre"><div class="wrap">
+  <div class="ligne"><span class="rond">6</span>La chaîne Spark</div>
+  <h2>Quatre arrêts, une seule ligne</h2>
+  <p class="intro">Chaque étape lit ce que la précédente a écrit. <code>run_pipeline.sh</code> les lance dans l’ordre et s’arrête à la première erreur&nbsp;; les écritures en <code>overwrite</code> permettent de tout relancer sans doublon.</p>
+  <div class="plan"><div class="rail"></div>
+    <div class="stations">
+      <div class="station"><div class="arret"></div><div class="no">01 · COLLECTE</div><h3>Collecter</h3><p>Échantillon de 20 fichiers, prix Excel converti en CSV</p><span class="zone">data/raw · CSV</span></div>
+      <div class="station"><div class="arret"></div><div class="no">02 · SPARK</div><h3>Traiter</h3><p>Nettoyer, garder 2013, colonnes de temps, jointure diffusée avec les prix</p><span class="zone pq">data/processed · Parquet</span></div>
+      <div class="station"><div class="arret"></div><div class="no">03 · SPARK</div><h3>Stocker</h3><p>Tables agrégées, mesure de CSV contre Parquet</p><span class="zone pq">data/warehouse · Parquet</span></div>
+      <div class="station"><div class="arret"></div><div class="no">04 · ANALYSE</div><h3>Analyser</h3><p>Groupe témoin, calcul de l’effet, graphiques</p><span class="zone">resultats · CSV</span></div>
+    </div>
+  </div>
+  <div class="grille3" style="margin-top:48px">
+    <div class="carte"><h3>{{partitions}} partitions</h3><p>Les {{fichiers}} fichiers font ~48 Mo chacun&nbsp;; Spark en regroupe deux par morceau de 128 Mo. Chaque partition est une tâche, traitée en parallèle.</p></div>
+    <div class="carte"><h3>Une seule ligne déclenche</h3><p>Filtrer, joindre, renommer ne font que <i>décrire</i> le travail. Le calcul part sur <code>count()</code> puis <code>write.parquet()</code>&nbsp;: les actions.</p></div>
+    <div class="carte"><h3>Jointure diffusée</h3><p>La table des prix est petite&nbsp;: Spark en envoie une copie à chaque exécuteur au lieu de déplacer les millions de relevés.</p></div>
+  </div>
+</div></section>
+
+<section id="parquet"><div class="wrap">
+  <div class="ligne"><span class="rond">7</span>CSV ou Parquet</div>
+  <h2>Ranger en colonnes change tout</h2>
+  <p class="intro">Parquet ne lit que les colonnes utiles et compresse chacune. La même moyenne par groupe va {{facteur_vitesse}} fois plus vite.</p>
+  <div class="grille2">
+    <figure class="graph" style="margin:0"><h3>Taille sur le disque</h3>{{svg_taille}}<figcaption>Le CSV contient toutes les années des 20 fichiers ({{lignes_brutes}} lignes), le Parquet l’année 2013 ({{lignes_2013}} lignes) avec des colonnes en plus&nbsp;: à nombre de lignes égal, environ 12 fois plus petit.</figcaption></figure>
+    <figure class="graph" style="margin:0"><h3>Temps de la même requête</h3>{{svg_temps}}<figcaption>Moyenne de consommation par groupe sur 2013, lue sur le CSV puis sur le Parquet.</figcaption></figure>
+  </div>
+  <p class="note"><b>Pourquoi pas MongoDB&nbsp;?</b> Une base NoSQL sert une application qui doit lire un relevé en quelques millisecondes. Ici, on lit des millions de lignes pour produire quelques moyennes&nbsp;: c’est de l’analyse en masse, le terrain de Parquet.</p>
+</div></section>
+
+<section id="cours"><div class="wrap">
+  <div class="ligne"><span class="rond">8</span>Le cours</div>
+  <h2>Où chaque chapitre se voit</h2>
+  <div class="chap">
+    <div>CH. 1</div><div>167 millions de lignes&nbsp;: le volume rend le traitement ligne par ligne impraticable.</div>
+    <div>CH. 2</div><div>{{partitions}} partitions traitées en parallèle par les cœurs de la machine.</div>
+    <div>CH. 4</div><div>Transformations décrites, puis une action (<code>count()</code>, <code>write.parquet()</code>) qui lance le calcul&nbsp;; lignes marquées <code># ACTION</code> dans le code.</div>
+    <div>CH. 5</div><div>Jointure diffusée avec le calendrier des prix&nbsp;; {{t_csv}} Mo de CSV contre {{t_pq}} Mo de Parquet, {{s_csv}} s contre {{s_pq}} s.</div>
+    <div>CH. 6</div><div>Parquet plutôt qu’une base NoSQL&nbsp;: besoin d’analyse, pas d’application à servir.</div>
+    <div>CH. 7</div><div><code>run_pipeline.sh</code>&nbsp;: les quatre étapes dans l’ordre, arrêt à la première erreur, relance sans doublon.</div>
+  </div>
+  <p class="note">Limites&nbsp;: 100 foyers dynamiques dans l’échantillon (sur ~1 100)&nbsp;; les deux groupes ne sont pas tirés au hasard l’un par rapport à l’autre&nbsp;; l’effet mesuré est une moyenne, certains foyers réagissent sûrement beaucoup plus que d’autres.</p>
+</div></section>
+
+<footer><div class="wrap">
+  <div>Maram Bougossa · Projet final Big Data · L3 GLSI · ESGITECH · 2026</div>
+  <div>Données&nbsp;: <a href="https://data.london.gov.uk/dataset/smartmeter-energy-use-data-in-london-households">London Datastore · UK Power Networks</a> · <a href="https://github.com/YuuMii05/london-smart-meter-price-response">Code source</a></div>
+</div></footer>
+</body>
+</html>
