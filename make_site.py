@@ -159,6 +159,34 @@ LAMPADAIRE = (
     '<rect x="15" y="0" width="4" height="5" fill="#0B1422"/>'
     '</svg>')
 
+STYLE_SVG = ("<style>.grille{stroke:#E8E0D2;stroke-width:1}.zero{stroke:#14213D;stroke-width:2}"
+             ".axe{font:500 18px 'JetBrains Mono',Consolas,monospace;fill:#7E7B78}"
+             ".cat{font:600 21px Inter,Arial,sans-serif;fill:#14213D}"
+             ".val{font:700 24px 'JetBrains Mono',Consolas,monospace;fill:#14213D}"
+             ".serie{font:700 20px Inter,Arial,sans-serif}</style>")
+
+
+def figure_seule(svg):
+    """Le même SVG, autonome (fond ivoire + styles), pour le README."""
+    svg = svg.replace('role="img"', 'xmlns="http://www.w3.org/2000/svg" role="img"', 1)
+    debut = svg.index(">") + 1
+    w, h = re.search(r'viewBox="0 0 (\d+) (\d+)"', svg).groups()
+    return svg[:debut] + STYLE_SVG + f'<rect width="{w}" height="{h}" fill="#FFFCF6"/>' + svg[debut:]
+
+
+def rapports_du_soir(lignes):
+    """Rapport Dynamique / Standard le soir (17 h - 23 h), jours High et autres jours."""
+    out = {}
+    for jh in ["True", "False"]:
+        r = []
+        for dh in range(34, 46):
+            v = {x["groupe"]: float(x["kwh_moyen"]) for x in lignes
+                 if x["jour_high"] == jh and int(x["demi_heure"]) == dh}
+            r.append(v["Dynamique"] / v["Standard"])
+        out[jh] = sum(r) / len(r)
+    return out
+
+
 def page():
     c = chiffres_du_log()
     res = {r["tarif"]: r for r in lire_csv("resultat_final.csv")}
@@ -179,6 +207,7 @@ def page():
         f'<td><b>{"référence" if t == "Normal" else ("+" if float(res[t]["effet_pct"]) > 0 else "−") + fr(abs(float(res[t]["effet_pct"]))) + " %"}</b></td></tr>'
         for t in ["Low", "Normal", "High"])
 
+    soir = rapports_du_soir(lire_csv("profil_journalier.csv"))
     gabarit = (RACINE / "site" / "template.html").read_text(encoding="utf-8")
     valeurs = {
         **c,
@@ -193,16 +222,22 @@ def page():
         "svg_taille": svg_barres_h("CSV", t_csv, "Parquet", t_pq, "Mo", "Taille sur le disque : CSV contre Parquet"),
         "svg_temps": svg_barres_h("CSV", s_csv, "Parquet", s_pq, "s", "Temps de la même requête : CSV contre Parquet"),
         "lignes_tab": lignes_tab,
+        "r_soir_high": fr(soir["True"], 2), "r_soir_autres": fr(soir["False"], 2),
         "lampadaire": LAMPADAIRE,
     }
     for k, v in valeurs.items():
         gabarit = gabarit.replace("{{" + k + "}}", str(v))
-    return gabarit
+    figures = {k: valeurs[k] for k in ["svg_effet", "svg_profil", "svg_mois", "svg_taille", "svg_temps"]}
+    return gabarit, figures
 
 
 
 if __name__ == "__main__":
     DOCS.mkdir(exist_ok=True)
     (DOCS / ".nojekyll").write_text("")
-    (DOCS / "index.html").write_text(page(), encoding="utf-8")
-    print("Site écrit dans", DOCS / "index.html")
+    html_page, figures = page()
+    (DOCS / "index.html").write_text(html_page, encoding="utf-8")
+    (DOCS / "figures").mkdir(exist_ok=True)
+    for nom, svg in figures.items():
+        (DOCS / "figures" / f"{nom.replace('svg_', '')}.svg").write_text(figure_seule(svg), encoding="utf-8")
+    print("Site écrit dans", DOCS / "index.html", "+", len(figures), "figures dans docs/figures/")

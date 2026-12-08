@@ -5,6 +5,7 @@ Pas de Spark ici : on ne fait que copier des fichiers.
 """
 import re
 import shutil
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -22,8 +23,15 @@ def telecharger(url, destination):
         return
     print(f"  téléchargement de {destination.name} ...")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with urllib.request.urlopen(url) as r, open(destination, "wb") as f:
-        shutil.copyfileobj(r, f, length=1024 * 1024)
+    try:
+        with urllib.request.urlopen(url) as r, open(destination, "wb") as f:
+            shutil.copyfileobj(r, f, length=1024 * 1024)
+    except urllib.error.HTTPError as e:
+        destination.unlink(missing_ok=True)
+        raise SystemExit(
+            f"\nLe site a refusé le téléchargement automatique (HTTP {e.code}).\n"
+            f"Téléchargez le fichier depuis un navigateur :\n  {url}\n"
+            f"puis posez-le ici, sous ce nom exact :\n  {destination}\n")
     print(f"  ok ({mo(destination.stat().st_size)})")
 
 

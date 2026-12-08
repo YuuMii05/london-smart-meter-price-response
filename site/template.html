@@ -211,7 +211,7 @@ footer a{color:var(--ivoire)}
     <h1>Les Londoniens consomment-ils moins quand l’électricité devient <em>chère</em>&nbsp;?</h1>
     <p class="chapeau">En 2013, des foyers de Londres recevaient chaque jour le prix de l’électricité du lendemain, demi-heure par demi-heure. J’ai fait passer {{lignes_brutes}} relevés de leurs compteurs dans une chaîne Spark pour voir s’ils réagissaient vraiment.</p>
     <div class="signature"><span>Réalisé par</span><b>Maram Bougossa</b></div>
-    <div class="meta">Enseignante : Manar Zmerli · 9 décembre 2026 · <a href="https://github.com/YuuMii05/london-smart-meter-price-response">code sur GitHub</a></div>
+    <div class="meta">Enseignante : Manar Zmerli · <a href="https://github.com/YuuMii05/london-smart-meter-price-response">code sur GitHub</a></div>
     <div class="chiffres">
       <div class="chiffre"><b>{{lignes_brutes}}</b><span>relevés lus par Spark ({{fichiers}} fichiers sur 168)</span></div>
       <div class="chiffre"><b>{{partitions}}</b><span>partitions traitées en parallèle</span></div>
@@ -363,7 +363,7 @@ footer a{color:var(--ivoire)}
     <figure class="graph revele">
       <h3>Une journée où un prix High est annoncé</h3>
       {{svg_profil}}
-      <figcaption>Consommation moyenne par demi-heure. Le pic du soir (18 h – 21 h) est nettement plus bas chez les foyers au tarif dynamique.</figcaption>
+      <figcaption>Consommation moyenne par demi-heure. Les foyers dynamiques consomment moins toute la journée&nbsp;; le soir des jours High (17 h – 23 h), l’écart avec le groupe témoin se creuse encore un peu&nbsp;: rapport de {{r_soir_high}} contre {{r_soir_autres}} les autres soirs.</figcaption>
     </figure>
     <figure class="graph revele">
       <h3>Mois par mois, toute l’année 2013</h3>
