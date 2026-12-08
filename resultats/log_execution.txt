@@ -1,0 +1,82 @@
+
+=================  01_collecte  =================
+== ÉTAPE 1 · COLLECTE ==
+  déjà présent : Partitioned_LCL_Data.zip (90.2 Mo)
+  déjà présent : Tariffs.xlsx (0.2 Mo)
+  le ZIP contient 20 fichiers CSV
+  20 fichiers extraits dans /workspaces/london-smart-meter-price-response/data/raw/lcl
+  calendrier des tarifs : 17520 demi-heures
+  tarif
+  Normal    15072
+  Low        1660
+  High        788
+
+Zone brute : 970.1 Mo de CSV
+
+=================  02_traitement  =================
+26/12/08 12:24:22 WARN Utils: Your hostname, codespaces-a9a3e2 resolves to a loopback address: 127.0.0.1; using 10.0.11.122 instead (on interface eth0)
+26/12/08 12:24:22 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/08 12:24:22 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[Stage 1:>                                                         (0 + 4) / 10][Stage 1:=======================>                                  (4 + 4) / 10][Stage 1:=============================>                            (5 + 4) / 10][Stage 1:========================================>                 (7 + 3) / 10][Stage 1:==============================================>           (8 + 2) / 10]                                                                                [Stage 5:>                                                          (0 + 1) / 1]                                                                                [Stage 6:>                 (0 + 4) / 10][Stage 7:>                  (0 + 0) / 1][Stage 6:=>                (1 + 4) / 10][Stage 7:>                  (0 + 0) / 1][Stage 6:=====>            (3 + 4) / 10][Stage 7:>                  (0 + 0) / 1][Stage 6:=======>          (4 + 4) / 10][Stage 7:>                  (0 + 0) / 1][Stage 6:=========>        (5 + 4) / 10][Stage 7:>                  (0 + 0) / 1][Stage 6:==============>   (8 + 2) / 10][Stage 7:>                  (0 + 1) / 1][Stage 6:==============================================>           (8 + 2) / 10]                                                                                [Stage 6:==============================================>           (8 + 2) / 10][Stage 6:====================================================>     (9 + 1) / 10][Stage 11:>                                                         (0 + 4) / 4][Stage 11:==============>                                           (1 + 3) / 4][Stage 11:=============================>                            (2 + 2) / 4]                                                                                [Stage 16:>                                                         (0 + 4) / 4][Stage 16:==============>                                           (1 + 3) / 4]                                                                                == ÉTAPE 2 · TRAITEMENT ==
+Fichiers lus : 20
+Partitions Spark : 10  (maxPartitionBytes = 134217728b)
+Colonnes : ['id_foyer', 'type_tarif', 'date_heure_txt', 'kwh_txt']
+Lignes brutes : 20 000 000
+Lignes après nettoyage (année 2013) : 11 062 420
+Foyers par groupe :
++---------+------+
+|   groupe|foyers|
++---------+------+
+|Dynamique|   100|
+| Standard|   565|
++---------+------+
+
+Demi-heures trouvées dans le calendrier des prix : 100.0%
+Durée : 80 s
+
+=================  03_stockage  =================
+26/12/08 12:25:43 WARN Utils: Your hostname, codespaces-a9a3e2 resolves to a loopback address: 127.0.0.1; using 10.0.11.122 instead (on interface eth0)
+26/12/08 12:25:43 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/08 12:25:44 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[Stage 1:>                                                          (0 + 4) / 4]                                                                                [Stage 7:>                                                          (0 + 4) / 4][Stage 7:=============================>                             (2 + 2) / 4]                                                                                [Stage 10:>                                                         (0 + 4) / 4]                                                                                [Stage 14:>                                                        (0 + 4) / 10][Stage 14:=================>                                       (3 + 4) / 10][Stage 14:======================>                                  (4 + 4) / 10][Stage 14:============================>                            (5 + 4) / 10][Stage 14:==================================>                      (6 + 4) / 10][Stage 14:=======================================>                 (7 + 3) / 10][Stage 14:=============================================>           (8 + 2) / 10][Stage 14:===================================================>     (9 + 1) / 10]                                                                                == ÉTAPE 3 · STOCKAGE ==
+Tables analytiques écrites dans /workspaces/london-smart-meter-price-response/data/warehouse
+
+CSV contre Parquet
+  Zone brute (CSV, toutes années)                         970.1 Mo
+  Zone propre (Parquet, année 2013, colonnes ajoutées)    44.5 Mo
+  Tables analytiques (Parquet)                            0.0 Mo
+  Même moyenne par groupe, lue sur le CSV                 13.5 s
+  Même moyenne par groupe, lue sur le Parquet             0.8 s
+
+=================  04_analyse  =================
+26/12/08 12:26:14 WARN Utils: Your hostname, codespaces-a9a3e2 resolves to a loopback address: 127.0.0.1; using 10.0.11.122 instead (on interface eth0)
+26/12/08 12:26:14 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/08 12:26:14 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+== ÉTAPE 4 · ANALYSE ==
+
+Consommation moyenne (kWh par demi-heure) :
+   groupe  tarif  kwh_moyen  nb_releves  nb_foyers
+Dynamique   High   0.223194       74636        100
+ Standard   High   0.275350      422438        565
+Dynamique    Low   0.203930      156535        100
+ Standard    Low   0.233491      888919        565
+Dynamique Normal   0.190966     1427087        100
+ Standard Normal   0.227579     8092805        565
+
+RÉSULTAT
+groupe  kwh_moyen_standard  kwh_moyen_dynamique  effet_pct
+tarif                                                     
+Low                  0.233                0.204      4.085
+Normal               0.228                0.191      0.000
+High                 0.275                0.223     -3.401
+
+Quand le prix est High, les foyers au tarif dynamique consomment 3.4 % de moins que prévu.
+Quand le prix est Low, ils consomment 4.1 % de plus que prévu.
+
+Fichiers écrits dans /workspaces/london-smart-meter-price-response/resultats

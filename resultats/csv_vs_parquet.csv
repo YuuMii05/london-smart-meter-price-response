@@ -1,0 +1,6 @@
+mesure,valeur
+"Zone brute (CSV, toutes années)",970.1 Mo
+"Zone propre (Parquet, année 2013, colonnes ajoutées)",44.5 Mo
+Tables analytiques (Parquet),0.0 Mo
+"Même moyenne par groupe, lue sur le CSV",13.5 s
+"Même moyenne par groupe, lue sur le Parquet",0.8 s

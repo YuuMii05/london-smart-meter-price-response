@@ -1,0 +1,4 @@
+tarif,kwh_moyen_dynamique,kwh_moyen_standard,ratio_dyn_std,effet_pct
+Low,0.2039,0.2335,0.8734,4.0851
+Normal,0.191,0.2276,0.8391,0.0
+High,0.2232,0.2753,0.8106,-3.4009
