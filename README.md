@@ -6,7 +6,7 @@
 En 2013, environ 1 100 foyers de Londres ont testé un **tarif dynamique** : chaque jour, on leur annonçait le prix de l’électricité du lendemain, demi-heure par demi-heure. Les autres payaient un prix fixe.
 Ce projet fait passer leurs relevés de compteurs dans une chaîne **Spark** (collecte → traitement → stockage Parquet → analyse) pour mesurer si les foyers réagissent vraiment au prix.
 
-### 🌐 [**Voir le site de présentation des résultats →**](https://yuumii05.github.io/london-smart-meter-price-response/)
+### [**Voir le site de présentation des résultats →**](https://yuumii05.github.io/london-smart-meter-price-response/)
 
 *Projet réalisé par **Maram Bougossa** dans le cadre du cours de Big Data · L3 GLSI · ESGITECH · enseignante : Manar Zmerli.*
 
@@ -186,7 +186,7 @@ london-smart-meter-price-response/
 
 ---
 
-## ▶ Reproduire
+## Reproduire
 
 ### 1. Récupérer les données
 
