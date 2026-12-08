@@ -10,6 +10,15 @@ Ce projet fait passer leurs relevés de compteurs dans une chaîne **Spark** (co
 
 *Projet réalisé par **Maram Bougossa** dans le cadre du cours de Big Data · L3 GLSI · ESGITECH · enseignante : Manar Zmerli.*
 
+### Présentation
+
+| | |
+|---|---|
+| **Diapositives (PowerPoint, vidéo intégrée)** | [`presentation/presentation.pptx`](presentation/presentation.pptx) |
+| **Diapositives (PDF)** | [`presentation/presentation.pdf`](presentation/presentation.pdf) |
+| **Vidéo de démonstration** (2 min 59) | [`presentation/demo.mp4`](presentation/demo.mp4) |
+| **Site de présentation** | https://yuumii05.github.io/london-smart-meter-price-response/ |
+
 ---
 
 ## Résultats en bref
@@ -181,6 +190,7 @@ london-smart-meter-price-response/
 ├── resultats/               # résultat final, tableaux, graphiques, journal d’exécution
 ├── docs/                    # le site publié avec GitHub Pages
 ├── site/template.html       # le gabarit du site
+├── presentation/            # diapositives (.pptx, .pdf) et vidéo de démonstration
 └── .devcontainer/           # configuration GitHub Codespaces (Python, Java 17)
 ```
 
